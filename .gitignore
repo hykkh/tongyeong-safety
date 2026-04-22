@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.log
+.venv/
+venv/
+data/*.db
+data/*.db-journal
+data/*.db-shm
+data/*.db-wal
+*.pdf
+build/
+dist/

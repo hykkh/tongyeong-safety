@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>통영예선 관리자</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{--navy:#0b1929;--navy2:#0f2137;--navy3:#132b46;--panel:#10243a;--panel-hover:#153050;--accent:#e8a84c;--signal-green:#2ecc71;--signal-red:#e74c3c;--signal-amber:#f39c12;--sea:#2980b9;--sea-dim:rgba(41,128,185,0.12);--text:#c9d6e3;--text-bright:#eaf0f7;--text-dim:#6b849c;--text-muted:#3d5269;--border:#1a3550;--border-light:#234060;--r:6px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Pretendard Variable',-apple-system,sans-serif;background:var(--navy);color:var(--text);max-width:680px;margin:0 auto;min-height:100vh;padding:0 16px 80px}
+
+/* 상단바 */
+.topbar{padding:18px 0 14px;border-bottom:1px solid var(--border);margin-bottom:20px;position:relative}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--sea),var(--accent),var(--sea));opacity:.4}
+.co-row{display:flex;align-items:center;gap:10px}
+.co-mark{width:38px;height:38px;border-radius:4px;background:linear-gradient(135deg,#7f4a1a,#9b5d28);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(155,93,40,.3)}
+.co-mark svg{width:20px;height:20px;fill:#fff}
+.co-name{font-size:17px;font-weight:800;color:var(--text-bright);letter-spacing:-.3px}
+.co-sub{font-size:10px;color:var(--text-dim);margin-top:1px;font-weight:600;letter-spacing:.5px}
+
+/* 탭 */
+.main-tabs{display:flex;gap:4px;margin-bottom:20px}
+.main-tab{flex:1;padding:10px 0;border-radius:var(--r);border:1px solid var(--border);background:var(--panel);color:var(--text-dim);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;text-align:center;transition:all .15s}
+.main-tab.active{background:var(--sea);border-color:var(--sea);color:#fff}
+.main-tab:active{opacity:.8}
+
+/* 서브탭 (체크리스트 빈도) */
+.sub-tabs{display:flex;gap:4px;margin-bottom:14px}
+.sub-tab{padding:7px 14px;border-radius:var(--r);border:1px solid var(--border);background:var(--panel);color:var(--text-dim);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+.sub-tab.active{background:var(--navy3);border-color:var(--border-light);color:var(--text-bright)}
+
+/* 패널 */
+.panel{background:var(--panel);border-radius:var(--r);padding:14px;border:1px solid var(--border);margin-bottom:10px}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.panel-header h3{font-size:15px;font-weight:700;color:var(--text-bright)}
+.panel-title-sm{font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:.5px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+/* 버튼 */
+.btn{padding:8px 16px;border-radius:var(--r);border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-sea{background:var(--sea);color:#fff}
+.btn-green{background:var(--signal-green);color:#fff}
+.btn-red{background:rgba(231,76,60,.15);color:var(--signal-red);border:1px solid rgba(231,76,60,.2)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-dim)}
+.btn-ghost{background:transparent;border:none;color:var(--text-dim);padding:4px 6px;font-size:12px}
+.btn:active{transform:scale(.97);opacity:.85}
+
+/* 입력 */
+.input-row{display:flex;gap:8px;margin-bottom:10px}
+.input-field{flex:1;padding:9px 12px;border-radius:var(--r);border:1px solid var(--border);background:var(--navy2);color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s}
+.input-field:focus{border-color:var(--sea)}
+.input-field::placeholder{color:var(--text-muted)}
+select.input-field{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b849c' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+select.input-field option{background:var(--panel);color:var(--text)}
+
+/* 리스트 아이템 */
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.list-item:last-child{border-bottom:none}
+.list-item .info{flex:1}
+.list-item .name{font-size:13px;font-weight:700;color:var(--text-bright)}
+.list-item .meta{font-size:11px;color:var(--text-muted);margin-top:2px}
+.list-item .actions{display:flex;gap:4px}
+
+/* 체크리스트 에디터 */
+.cat-editor{background:var(--panel);border-radius:var(--r);margin-bottom:8px;border:1px solid var(--border);overflow:hidden}
+.cat-editor-header{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.cat-editor-header:hover{background:var(--panel-hover)}
+.cat-editor-header .left{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.cat-editor-body{padding:0 14px 14px}
+.item-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid rgba(26,53,80,.5)}
+.item-row:last-child{border-bottom:none}
+.item-text{flex:1;font-size:12px;line-height:1.4;color:var(--text)}
+.freq-badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.freq-daily{background:rgba(41,128,185,.15);color:var(--sea)}
+.freq-weekly{background:rgba(243,156,18,.12);color:var(--signal-amber)}
+.freq-semi{background:rgba(232,168,76,.12);color:var(--accent)}
+
+/* 이력 카드 */
+.report-card{border-left:3px solid var(--border)}
+.report-card.daily{border-left-color:var(--sea)}
+.report-card.weekly{border-left-color:var(--signal-amber)}
+.report-card.semi{border-left-color:var(--accent)}
+
+/* 모달 */
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(11,25,41,.85);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:var(--panel);border-radius:8px;width:100%;max-width:440px;padding:20px;border:1px solid var(--border-light)}
+.modal-box h3{font-size:16px;font-weight:700;color:var(--text-bright);margin-bottom:14px}
+.modal-footer{display:flex;gap:8px;margin-top:16px}
+.modal-footer .btn{flex:1;padding:10px}
+
+/* 토스트 */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--signal-green);color:#fff;padding:10px 24px;border-radius:var(--r);font-size:13px;font-weight:600;z-index:3000;box-shadow:0 6px 20px rgba(46,204,113,.3);animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+.section-page{display:none}.section-page.active{display:block}
+.hidden{display:none !important}
+.empty-state{text-align:center;color:var(--text-muted);padding:24px;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- 상단바 -->
+<div class="topbar">
+  <div class="co-row">
+    <div class="co-mark"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div>
+    <div>
+      <div class="co-name">통영예선 관리자</div>
+      <div class="co-sub">선박·선원·체크리스트·점검이력 관리</div>
+    </div>
+  </div>
+</div>
+
+<!-- 메인 탭 -->
+<div class="main-tabs">
+  <button class="main-tab active" onclick="switchTab('vessels',this)">선박</button>
+  <button class="main-tab" onclick="switchTab('crew',this)">선원</button>
+  <button class="main-tab" onclick="switchTab('checklist',this)">체크리스트</button>
+  <button class="main-tab" onclick="switchTab('reports',this)">점검이력</button>
+</div>
+
+<!-- ═══ 선박 ═══ -->
+<div id="section-vessels" class="section-page active">
+  <div class="panel-header"><h3>선박 목록</h3><button class="btn btn-sm btn-sea" onclick="openVesselModal()">+ 선박 추가</button></div>
+  <div id="vesselList"></div>
+</div>
+
+<!-- ═══ 선원 ═══ -->
+<div id="section-crew" class="section-page">
+  <div class="panel-header"><h3>선원 관리</h3><button class="btn btn-sm btn-sea" onclick="openCrewModal()">+ 선원 추가</button></div>
+  <div style="margin-bottom:12px;"><select id="crewVesselFilter" class="input-field" onchange="loadCrewForVessel()" style="width:100%;"><option value="">선박을 선택하세요</option></select></div>
+  <div id="crewList"></div>
+</div>
+
+<!-- ═══ 체크리스트 ═══ -->
+<div id="section-checklist" class="section-page">
+  <div class="panel-header"><h3>체크리스트 관리</h3><button class="btn btn-sm btn-sea" onclick="openCategoryModal()">+ 카테고리 추가</button></div>
+  <div class="sub-tabs">
+    <button class="sub-tab active" id="clTab-daily" onclick="switchChecklistView('daily',this)">매일 점검</button>
+    <button class="sub-tab" id="clTab-weekly" onclick="switchChecklistView('weekly',this)">매주 점검</button>
+    <button class="sub-tab" id="clTab-semiannual" onclick="switchChecklistView('semiannual',this)">반기 점검</button>
+  </div>
+  <div id="checklistEditor"></div>
+</div>
+
+<!-- ═══ 이력 ═══ -->
+<div id="section-reports" class="section-page">
+  <div class="panel-header"><h3>점검 이력</h3></div>
+  <div class="input-row" style="margin-bottom:14px;">
+    <select id="reportVessel" class="input-field" onchange="loadReports()"><option value="">전체 선박</option></select>
+    <select id="reportFreq" class="input-field" onchange="loadReports()"><option value="">전체</option><option value="daily">매일</option><option value="weekly">매주</option><option value="semiannual">반기</option></select>
+  </div>
+  <div id="reportList"></div>
+</div>
+
+<!-- 모달: 선박 -->
+<div id="vesselModal" class="modal-overlay hidden"><div class="modal-box">
+  <h3 id="vesselModalTitle">선박 추가</h3>
+  <input id="vesselNameInput" class="input-field" style="width:100%;margin-bottom:8px;" placeholder="선박명 (예: 통영예선 1호)">
+  <input id="vesselTypeInput" class="input-field" style="width:100%;" placeholder="선종 (예: 예인선)" value="예인선">
+  <input id="vesselEditId" type="hidden">
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('vesselModal')">취소</button><button class="btn btn-sea" onclick="saveVessel()">저장</button></div>
+</div></div>
+
+<!-- 모달: 선원 -->
+<div id="crewModal" class="modal-overlay hidden"><div class="modal-box">
+  <h3 id="crewModalTitle">선원 추가</h3>
+  <select id="crewModalVessel" class="input-field" style="width:100%;margin-bottom:8px;"></select>
+  <input id="crewNameInput" class="input-field" style="width:100%;margin-bottom:8px;" placeholder="선원 이름">
+  <select id="crewPositionInput" class="input-field" style="width:100%;">
+    <option value="">직책 선택</option><option value="선장">선장</option><option value="기관장">기관장</option><option value="항해사">항해사</option><option value="기관사">기관사</option><option value="갑판장">갑판장</option><option value="갑판원">갑판원</option><option value="기관원">기관원</option>
+  </select>
+  <input id="crewEditId" type="hidden">
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('crewModal')">취소</button><button class="btn btn-sea" onclick="saveCrew()">저장</button></div>
+</div></div>
+
+<!-- 모달: 카테고리 -->
+<div id="categoryModal" class="modal-overlay hidden"><div class="modal-box">
+  <h3 id="catModalTitle">카테고리 추가</h3>
+  <input id="catTitleInput" class="input-field" style="width:100%;margin-bottom:8px;" placeholder="카테고리 제목">
+  <div class="input-row">
+    <input id="catIconInput" class="input-field" placeholder="아이콘" value="📋" style="max-width:80px;">
+    <select id="catFreqInput" class="input-field"><option value="daily">매일</option><option value="weekly">매주</option><option value="semiannual">반기</option></select>
+  </div>
+  <input id="catEditId" type="hidden">
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('categoryModal')">취소</button><button class="btn btn-sea" onclick="saveCategory()">저장</button></div>
+</div></div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const API='';
+let vessels=[],currentChecklistFreq='daily',checklistData=[];
+
+async function init(){await loadVessels();renderVessels();populateVesselSelects();loadChecklist();}
+
+function switchTab(tab,btn){
+  document.querySelectorAll('.section-page').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.main-tabs .main-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if(tab==='reports')loadReports();
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2000);}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+// ─── 선박 ───
+async function loadVessels(){vessels=await(await fetch(API+'/api/vessels')).json();}
+function renderVessels(){
+  const el=document.getElementById('vesselList');
+  if(!vessels.length){el.innerHTML='<div class="empty-state">등록된 선박이 없습니다</div>';return;}
+  el.innerHTML=vessels.map(v=>`
+    <div class="panel"><div class="list-item" style="border:none;padding:0;">
+      <div class="info"><div class="name">${v.name}</div><div class="meta">${v.vessel_type}</div></div>
+      <div class="actions"><button class="btn btn-sm btn-outline" onclick="editVessel('${v.id}')">수정</button><button class="btn btn-sm btn-red" onclick="deleteVessel('${v.id}','${v.name}')">삭제</button></div>
+    </div></div>`).join('');
+}
+function populateVesselSelects(){
+  ['crewVesselFilter','crewModalVessel','reportVessel'].forEach(id=>{
+    const s=document.getElementById(id);const f=s.options[0];s.innerHTML='';s.appendChild(f);
+    vessels.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.name;s.appendChild(o);});
+  });
+}
+function openVesselModal(eid){
+  document.getElementById('vesselEditId').value=eid||'';
+  if(eid){const v=vessels.find(x=>x.id===eid);document.getElementById('vesselModalTitle').textContent='선박 수정';document.getElementById('vesselNameInput').value=v.name;document.getElementById('vesselTypeInput').value=v.vessel_type;}
+  else{document.getElementById('vesselModalTitle').textContent='선박 추가';document.getElementById('vesselNameInput').value='';document.getElementById('vesselTypeInput').value='예인선';}
+  document.getElementById('vesselModal').classList.remove('hidden');
+}
+function editVessel(id){openVesselModal(id);}
+async function saveVessel(){
+  const eid=document.getElementById('vesselEditId').value;const name=document.getElementById('vesselNameInput').value.trim();const type=document.getElementById('vesselTypeInput').value.trim();if(!name)return;
+  if(eid)await fetch(API+`/api/vessels/${eid}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,vessel_type:type})});
+  else await fetch(API+'/api/vessels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,vessel_type:type})});
+  closeModal('vesselModal');await loadVessels();renderVessels();populateVesselSelects();showToast(eid?'선박 수정 완료':'선박 추가 완료');
+}
+async function deleteVessel(id,name){if(!confirm(`"${name}" 선박을 삭제하시겠습니까?`))return;await fetch(API+`/api/vessels/${id}`,{method:'DELETE'});await loadVessels();renderVessels();populateVesselSelects();showToast('선박 삭제 완료');}
+
+// ─── 선원 ───
+async function loadCrewForVessel(){const vid=document.getElementById('crewVesselFilter').value;if(!vid){document.getElementById('crewList').innerHTML='';return;}const r=await fetch(API+`/api/vessels/${vid}/crew`);renderCrew(await r.json());}
+function renderCrew(crew){
+  const el=document.getElementById('crewList');
+  if(!crew.length){el.innerHTML='<div class="empty-state">등록된 선원이 없습니다</div>';return;}
+  el.innerHTML=crew.map(c=>`
+    <div class="panel"><div class="list-item" style="border:none;padding:0;">
+      <div class="info"><div class="name">${c.name}</div><div class="meta">${c.position}</div></div>
+      <div class="actions"><button class="btn btn-sm btn-outline" onclick="editCrew('${c.id}','${c.name}','${c.position}')">수정</button><button class="btn btn-sm btn-red" onclick="deleteCrew('${c.id}','${c.name}')">삭제</button></div>
+    </div></div>`).join('');
+}
+function openCrewModal(){document.getElementById('crewEditId').value='';document.getElementById('crewModalTitle').textContent='선원 추가';document.getElementById('crewNameInput').value='';document.getElementById('crewPositionInput').value='';const vid=document.getElementById('crewVesselFilter').value;if(vid)document.getElementById('crewModalVessel').value=vid;document.getElementById('crewModal').classList.remove('hidden');}
+function editCrew(id,name,pos){document.getElementById('crewEditId').value=id;document.getElementById('crewModalTitle').textContent='선원 수정';document.getElementById('crewNameInput').value=name;document.getElementById('crewPositionInput').value=pos;document.getElementById('crewModal').classList.remove('hidden');}
+async function saveCrew(){
+  const eid=document.getElementById('crewEditId').value;const vid=document.getElementById('crewModalVessel').value;const name=document.getElementById('crewNameInput').value.trim();const pos=document.getElementById('crewPositionInput').value;if(!name||!pos)return;
+  if(eid)await fetch(API+`/api/crew/${eid}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,position:pos})});
+  else{if(!vid){alert('선박을 선택해주세요.');return;}await fetch(API+'/api/crew',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vessel_id:vid,name,position:pos})});}
+  closeModal('crewModal');loadCrewForVessel();showToast(eid?'선원 수정 완료':'선원 추가 완료');
+}
+async function deleteCrew(id,name){if(!confirm(`"${name}" 선원을 삭제하시겠습니까?`))return;await fetch(API+`/api/crew/${id}`,{method:'DELETE'});loadCrewForVessel();showToast('선원 삭제 완료');}
+
+// ─── 체크리스트 ───
+function switchChecklistView(f,btn){currentChecklistFreq=f;document.querySelectorAll('.sub-tabs .sub-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');loadChecklist();}
+async function loadChecklist(){checklistData=await(await fetch(API+`/api/checklist?frequency=${currentChecklistFreq}`)).json();renderChecklistEditor();}
+function renderChecklistEditor(){
+  const el=document.getElementById('checklistEditor');
+  if(!checklistData.length){el.innerHTML='<div class="empty-state">등록된 카테고리가 없습니다</div>';return;}
+  el.innerHTML=checklistData.map(cat=>{
+    const ih=cat.items.map(item=>`<div class="item-row"><span class="item-text">${item.text}</span><button class="btn-ghost" onclick="editItem('${item.id}','${escapeHtml(item.text)}','${cat.id}')">✏️</button><button class="btn-ghost" style="color:var(--signal-red);" onclick="deleteItem('${item.id}','${cat.id}')">✕</button></div>`).join('');
+    const fc=cat.frequency==='daily'?'freq-daily':cat.frequency==='weekly'?'freq-weekly':'freq-semi';
+    const fl=cat.frequency==='daily'?'매일':cat.frequency==='weekly'?'매주':'반기';
+    // 카테고리 제목에서 법조항 분리
+    const tp=cat.title.match(/^(.+?)(\s*\[.+\])?$/);
+    const mt=tp?tp[1]:cat.title;
+    const lr=tp&&tp[2]?`<span style="font-size:10px;color:var(--sea);font-weight:600;margin-left:6px;">${tp[2].trim()}</span>`:'';
+    return`<div class="cat-editor" id="cateditor-${cat.id}">
+      <div class="cat-editor-header" onclick="toggleCatEditor('${cat.id}')">
+        <div class="left">
+          <span style="font-size:16px;">${cat.icon}</span>
+          <span style="font-size:13px;font-weight:700;color:var(--text-bright);">${mt}</span>${lr}
+          <span class="freq-badge ${fc}">${fl}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;color:var(--text-muted);">${cat.items.length}개</span>
+          <button class="btn-ghost" onclick="event.stopPropagation();editCategory('${cat.id}')">✏️</button>
+          <button class="btn-ghost" style="color:var(--signal-red);" onclick="event.stopPropagation();deleteCategory('${cat.id}','${escapeHtml(cat.title)}')">✕</button>
+        </div>
+      </div>
+      <div class="cat-editor-body" id="catbody-${cat.id}" style="display:none;">${ih}
+        <div class="input-row" style="margin-top:8px;margin-bottom:0;"><input class="input-field" id="newitem-${cat.id}" placeholder="새 점검 항목 입력..."><button class="btn btn-sm btn-green" onclick="addItem('${cat.id}')">추가</button></div>
+      </div></div>`;
+  }).join('');
+}
+function toggleCatEditor(cid){const b=document.getElementById('catbody-'+cid);b.style.display=b.style.display==='none'?'':'none';}
+function openCategoryModal(){document.getElementById('catEditId').value='';document.getElementById('catModalTitle').textContent='카테고리 추가';document.getElementById('catTitleInput').value='';document.getElementById('catIconInput').value='📋';document.getElementById('catFreqInput').value=currentChecklistFreq;document.getElementById('categoryModal').classList.remove('hidden');}
+function editCategory(cid){const c=checklistData.find(x=>x.id===cid);if(!c)return;document.getElementById('catEditId').value=cid;document.getElementById('catModalTitle').textContent='카테고리 수정';document.getElementById('catTitleInput').value=c.title;document.getElementById('catIconInput').value=c.icon;document.getElementById('catFreqInput').value=c.frequency;document.getElementById('categoryModal').classList.remove('hidden');}
+async function saveCategory(){
+  const eid=document.getElementById('catEditId').value;const title=document.getElementById('catTitleInput').value.trim();const icon=document.getElementById('catIconInput').value.trim();const freq=document.getElementById('catFreqInput').value;if(!title)return;
+  if(eid)await fetch(API+`/api/checklist/category/${eid}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,icon,frequency:freq})});
+  else await fetch(API+'/api/checklist/category',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,icon,frequency:freq})});
+  closeModal('categoryModal');loadChecklist();showToast(eid?'카테고리 수정 완료':'카테고리 추가 완료');
+}
+async function deleteCategory(cid,title){if(!confirm(`"${title}" 카테고리를 삭제하시겠습니까?`))return;await fetch(API+`/api/checklist/category/${cid}`,{method:'DELETE'});loadChecklist();showToast('카테고리 삭제 완료');}
+async function addItem(cid){const inp=document.getElementById('newitem-'+cid);const text=inp.value.trim();if(!text)return;await fetch(API+'/api/checklist/item',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category_id:cid,text})});inp.value='';loadChecklist();showToast('항목 추가 완료');setTimeout(()=>{const b=document.getElementById('catbody-'+cid);if(b)b.style.display='';},100);}
+function editItem(iid,cur,cid){const n=prompt('점검 항목 수정:',cur);if(!n||n.trim()===cur)return;fetch(API+`/api/checklist/item/${iid}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:n.trim()})}).then(()=>{loadChecklist();showToast('항목 수정 완료');});}
+async function deleteItem(iid,cid){if(!confirm('이 점검 항목을 삭제하시겠습니까?'))return;await fetch(API+`/api/checklist/item/${iid}`,{method:'DELETE'});loadChecklist();showToast('항목 삭제 완료');setTimeout(()=>{const b=document.getElementById('catbody-'+cid);if(b)b.style.display='';},100);}
+
+// ─── 이력 ───
+async function loadReports(){
+  const vid=document.getElementById('reportVessel').value;const freq=document.getElementById('reportFreq').value;
+  let url=API+'/api/inspections?limit=50';if(vid)url+=`&vessel_id=${vid}`;if(freq)url+=`&frequency=${freq}`;
+  const data=await(await fetch(url)).json();const el=document.getElementById('reportList');
+  if(!data.length){el.innerHTML='<div class="empty-state">점검 기록이 없습니다</div>';return;}
+  el.innerHTML=data.map(ins=>{
+    const tc=ins.frequency==='daily'?'daily':ins.frequency==='weekly'?'weekly':'semi';
+    const fl=ins.frequency==='daily'?'매일':ins.frequency==='weekly'?'매주':'반기';
+    const fc=ins.frequency==='daily'?'freq-daily':ins.frequency==='weekly'?'freq-weekly':'freq-semi';
+    return`<div class="panel report-card ${tc}">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-size:13px;font-weight:700;color:var(--text-bright);">${ins.crew_name} <span style="font-weight:500;color:var(--text-dim);font-size:12px;">${ins.crew_position}</span></div><div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${formatDate(ins.created_at||ins.inspection_date)}</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="freq-badge ${fc}">${fl}</span>
+          <span style="font-size:12px;font-weight:700;color:${ins.checked_count===ins.total_count?'var(--signal-green)':'var(--signal-amber)'};">${ins.checked_count}/${ins.total_count}</span>
+          <button class="btn btn-sm btn-outline" onclick="window.open('/api/inspections/${ins.id}/pdf')">PDF</button>
+        </div>
+      </div>
+      ${ins.remarks?`<div style="margin-top:6px;padding:5px 8px;border-radius:4px;background:rgba(243,156,18,.06);font-size:11px;color:var(--signal-amber);border-left:2px solid var(--signal-amber);">${ins.remarks}</div>`:''}
+    </div>`;}).join('');
+}
+
+function formatDate(d){if(!d)return'';const dt=new Date(d);return`${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;}
+function escapeHtml(s){return s.replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+init();
+</script>
+</body>
+</html>
