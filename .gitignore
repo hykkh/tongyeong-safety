@@ -10,3 +10,12 @@ data/*.db-wal
 *.pdf
 build/
 dist/
+
+# secrets — NEVER commit
+.env
+*.env
+master.key
+state.json
+*.secret
+credentials.json
+config.json
